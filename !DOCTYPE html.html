@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro EV Charge</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        body {
+            background-color: #1a0033;
+            color: #00ffcc;
+            font-family: 'Press+Start+2P', cursive;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            text-shadow: 2px 2px #ff00ff;
+        }
+
+        #game-container {
+            border: 4px solid #ff00ff;
+            padding: 20px;
+            background: #000;
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 0 20px #ff00ff;
+        }
+
+        .car-scene {
+            font-size: 40px;
+            margin: 20px 0;
+            border-bottom: 2px solid #00ffcc;
+            padding-bottom: 10px;
+        }
+
+        #display {
+            font-size: 2.5rem;
+            margin: 20px 0;
+            color: #fff;
+        }
+
+        #target {
+            color: #ffff00;
+            margin-bottom: 10px;
+        }
+
+        button {
+            background: #ff00ff;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-family: 'Press+Start+2P', cursive;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 #00ffff;
+            transition: transform 0.1s;
+        }
+
+        button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #00ffff;
+        }
+
+        .status { margin-top: 20px; min-height: 24px; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="target">TARGET: --.--%</div>
+        
+        <div class="car-scene">
+            🏎️ 🔌 🚶
+        </div>
+
+        <div id="display">00.00%</div>
+        
+        <button id="action-btn">START CHARGE</button>
+        
+        <div class="status" id="message">READY TO ROLL?</div>
+    </div>
+
+    <script>
+        let charging = false;
+        let currentCharge = 0;
+        let targetCharge = 0;
+        let interval;
+        
+        const display = document.getElementById('display');
+        const targetDisplay = document.getElementById('target');
+        const btn = document.getElementById('action-btn');
+        const message = document.getElementById('message');
+
+        function startRound() {
+            targetCharge = (Math.random() * (99 - 10) + 10).toFixed(2);
+            targetDisplay.innerText = `TARGET: ${targetCharge}%`;
+            currentCharge = 0;
+            display.innerText = "0.00%";
+            message.innerText = "GET READY...";
+            btn.innerText = "STOP!";
+            charging = true;
+
+            // The speed: updates every 10ms
+            interval = setInterval(() => {
+                currentCharge += Math.random() * 1.5; // High speed
+                display.innerText = currentCharge.toFixed(2) + "%";
+                
+                if (currentCharge > 100) {
+                    stopCharge();
+                }
+            }, 20);
+        }
+
+        function stopCharge() {
+            clearInterval(interval);
+            charging = false;
+            btn.innerText = "RETRY";
+            
+            const diff = Math.abs(currentCharge - targetCharge).toFixed(2);
+            
+            if (currentCharge > 100) {
+                message.innerText = "BATTERY EXPLODED! (Over 100%)";
+            } else if (diff < 0.5) {
+                message.innerText = `PERFECT! Error: ${diff}%`;
+            } else if (diff < 2) {
+                message.innerText = `GOOD JOB! Error: ${diff}%`;
+            } else {
+                message.innerText = `TOO SLOW! Error: ${diff}%`;
+            }
+        }
+
+        btn.addEventListener('click', () => {
+            if (!charging) {
+                startRound();
+            } else {
+                stopCharge();
+            }
+        });
+    </script>
+</body>
+</html>
